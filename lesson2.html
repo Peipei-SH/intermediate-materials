@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Talk Mandarin - Lesson 2: 网购生活</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Noto Sans SC used as web safe fallback for Heiti) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        macaron: {
+                            pink: '#FFC8DD',
+                            blue: '#BDE0FE',
+                            yellow: '#FDFD96',
+                            green: '#C1E1C1',
+                            purple: '#E0BBE4',
+                            text: '#4A4A4A',
+                            dark: '#2D3748'
+                        }
+                    },
+                    fontFamily: {
+                        heiti: ['"Heiti SC"', '"Microsoft YaHei"', '"SimHei"', '"Noto Sans SC"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: "Heiti SC", "Microsoft YaHei", "SimHei", "Noto Sans SC", sans-serif;
+            background-color: #FEF9F5; /* Creamy background */
+        }
+        
+        /* 修复：使用 inline 显示以去除空格，利用 relative 定位实现上浮效果 */
+        .vocab-highlight {
+            background-color: #FDFD96;
+            border-bottom: 2px solid #FBC531;
+            cursor: pointer;
+            padding: 0 1px; 
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: inline; 
+            position: relative; 
+            top: 0;
+            margin: 0 1px; 
+        }
+
+        .vocab-highlight:hover {
+            background-color: #FFC8DD;
+            top: -2px; 
+        }
+
+        /* Flip Card Effect */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+            position: relative;
+            min-height: 220px; 
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        .flip-card-front {
+            background-color: white;
+            color: #2D3748;
+            border: 2px solid #E2E8F0;
+        }
+        .flip-card-back {
+            background-color: #FDFD96; 
+            color: #2D3748;
+            transform: rotateY(180deg);
+            border: 2px solid transparent;
+            cursor: pointer;
+            overflow-y: auto; 
+        }
+        
+        /* Audio Button Styling */
+        .audio-btn {
+            background-color: #EDF2F7;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 8px;
+            z-index: 10; 
+        }
+        .audio-btn:hover {
+            background-color: #BDE0FE;
+        }
+        .audio-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #4A5568;
+        }
+
+        /* Styles for Vocab Back Card Text */
+        .vocab-collocation {
+            font-weight: bold;
+            font-size: 1rem;
+            color: #2D3748;
+            margin-bottom: 0.25rem;
+            line-height: 1.4;
+        }
+        .vocab-collocation-pinyin {
+            font-size: 0.85rem;
+            color: #555;
+            font-family: monospace;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+        .vocab-collocation-meaning {
+            font-size: 0.85rem;
+            color: #4A5568;
+            font-style: italic;
+            border-top: 1px dashed rgba(0,0,0,0.1);
+            padding-top: 0.5rem;
+            width: 100%;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2); 
+            border-radius: 3px;
+        }
+        
+        .correct-feedback { color: #48BB78; font-weight: bold; }
+        .wrong-feedback { color: #F56565; font-weight: bold; }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: translate(-50%, 20px) scale(0.9); opacity: 0; }
+            60% { transform: translate(-50%, -10px) scale(1.05); opacity: 1; }
+            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+        }
+        .animate-bounce-in {
+            animation: bounceIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="text-macaron-text font-heiti selection:bg-macaron-purple selection:text-white pb-24">
+
+    <!-- Header -->
+    <header class="bg-macaron-blue sticky top-0 z-40 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-white tracking-wider drop-shadow-sm">Real Talk Mandarin</h1>
+            <span class="bg-white text-macaron-blue px-3 py-1 rounded-full text-sm font-bold shadow-sm">第二课</span>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto px-4 py-8 space-y-12">
+
+        <!-- Title Section -->
+        <section class="text-center space-y-4 animate-fade-in">
+            <h2 class="text-3xl md:text-4xl font-bold text-macaron-dark">中国网购生活</h2>
+            <p class="text-gray-500 font-medium">Online Shopping Life in China</p>
+        </section>
+
+        <!-- Article Section with Interactive Vocab -->
+        <section class="bg-white rounded-2xl shadow-lg p-6 md:p-8 border-t-8 border-macaron-pink relative animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="absolute -top-4 left-6 bg-macaron-pink text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm">
+                一、文章 (Article)
+            </div>
+            
+            <div class="prose prose-lg max-w-none text-macaron-dark leading-loose text-justify text-lg">
+                <p class="mb-6 indent-8">
+                    在中国，网上购物不仅是一种买东西的方式，更是一种生活习惯。它有几个非常<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="xiānmíng" data-meaning="distinct; clear-cut" data-type="形容词 (Adj.)">鲜明</span>的特点，让人们的生活变得又方便又精彩。
+                </p>
+                <p class="mb-6 indent-8">
+                    首先，中国的购物<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="píngtái" data-meaning="platform" data-type="名词 (Noun)">平台</span>非常多。最有名的两个是淘宝和京东。在淘宝上，你几乎可以找到任何你需要的东西，从最新的衣服鞋子、国外的零食，到各种各样的小商品，可以说“<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="yīngyǒu jìnyǒu" data-meaning="have everything one expects to find" data-type="成语 (Idiom)">应有尽有</span>”。京东则以卖电子产品和送货速度快而出名。无论你想买什么，总能找到一个合适的平台。
+                </p>
+                <p class="mb-6 indent-8">
+                    其次，中国的商品种类特别丰富。打开购物软件，你会发现<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="chéngqiān shàngwàn" data-meaning="thousands upon thousands" data-type="成语 (Idiom)">成千上万</span>的商品供你选择。小到一根针，大到一个冰箱，你都可以轻松地在网上买到。因为卖家非常多，所以价格也很有<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="jìngzhēnglì" data-meaning="competitiveness" data-type="名词 (Noun)">竞争力</span>，常常比去<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="shítǐdiàn" data-meaning="physical store" data-type="名词 (Noun)">实体店</span>买更便宜。
+                </p>
+                <p class="mb-6 indent-8">
+                    说到网上购物，就不能不提“双十一”。每年的11月11日，所有购物平台都会有非常大的<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="zhékòu" data-meaning="discount" data-type="名词 (Noun)">折扣</span>活动，这可以说是全国最大的购物节。很多人会提前很多天就把自己喜欢的商品加入“购物车”，也有很多人会趁商家打折去<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="tún" data-meaning="to stock up; to hoard" data-type="动词 (Verb)">囤</span>接下来一年需要用的<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="rìcháng yòngpǐn" data-meaning="daily necessities" data-type="名词 (Noun)">日常用品</span>，比如卫生纸、洗手液、厨房清洁剂等等。
+                </p>
+                <p class="mb-6 indent-8">
+                    另外，中国的支付方式和<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="wùliú" data-meaning="logistics" data-type="名词 (Noun)">物流</span>速度也让人吃惊。买东西的时候，只需要填写好收货地址，然后选择支付宝或者微信，一秒钟就能完成付款，非常安全和方便。下单以后，你很快就能收到你的包裹。中国的物流系统非常<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="fādá" data-meaning="developed" data-type="形容词 (Adj.)">发达</span>，很多时候今天买的东西，第二天或者第三天就能送到你家门口。不仅如此，退换货的速度也快到令人吃惊。
+                </p>
+                <p class="mb-6 indent-8">
+                    总的来说，在中国网上购物是一种又快又方便的体验。丰富的平台和商品、有趣的购物节、简单的支付方式和超快的物流，这些特点共同<span class="vocab-highlight" onclick="showVocab(this)" data-pinyin="gòuchéng" data-meaning="to constitute; to form" data-type="动词 (Verb)">构成</span>了一种独特的现代生活方式。
+                </p>
+            </div>
+            
+            <div class="mt-4 text-center text-sm text-gray-400">
+                👆 点击黄色高亮词汇查看释义 (Click highlighted words for definition)
+            </div>
+        </section>
+
+        <!-- Vocabulary Grid -->
+        <section class="animate-fade-in" style="animation-delay: 0.2s;">
+             <div class="flex justify-between items-end mb-6 pl-4 border-l-4 border-macaron-green">
+                <h3 class="text-2xl font-bold text-macaron-dark">二、核心词汇 (Core Vocabulary)</h3>
+                <span class="text-xs md:text-sm text-gray-500 bg-white px-3 py-1 rounded-lg shadow-sm border border-gray-100">💡 点击卡片翻转 (Click to Flip) | 🔊 点击喇叭发音</span>
+             </div>
+             
+             <div class="grid grid-cols-2 md:grid-cols-3 gap-5" id="vocab-grid">
+                 <!-- Generated via JS -->
+                 <script>
+                     const vocabList = [
+                         {
+                            w:"鲜明", p:"xiānmíng", type:"adj.", m:"distinct; clear-cut", 
+                            c:"鲜明的特点、鲜明的对比、个性鲜明", 
+                            cp:"xiānmíng de tèdiǎn, xiānmíng de duìbǐ...", 
+                            cm:"distinct features, sharp contrast, distinct personality"
+                         },
+                         {
+                            w:"平台", p:"píngtái", type:"n.", m:"platform", 
+                            c:"购物平台、网络平台、电商平台", 
+                            cp:"gòuwù píngtái, wǎngluò píngtái, diànshāng píngtái", 
+                            cm:"shopping platform, online platform, e-commerce platform"
+                         },
+                         {
+                            w:"应有尽有", p:"yīngyǒu jìnyǒu", type:"idiom", m:"have everything expected", 
+                            c:"商品应有尽有、种类应有尽有、设施应有尽有", 
+                            cp:"shāngpǐn yīngyǒu jìnyǒu, zhǒnglèi...", 
+                            cm:"have all goods, have all varieties, have all facilities"
+                         },
+                         {
+                            w:"成千上万", p:"chéngqiān shàngwàn", type:"idiom", m:"thousands upon thousands", 
+                            c:"成千上万的商品、成千上万的人、成千上万次", 
+                            cp:"chéngqiān shàngwàn de shāngpǐn, ...de rén, ...cì", 
+                            cm:"thousands of goods, thousands of people, thousands of times"
+                         },
+                         {
+                            w:"竞争力", p:"jìngzhēnglì", type:"n.", m:"competitiveness", 
+                            c:"很有竞争力、提高竞争力、核心竞争力", 
+                            cp:"hěn yǒu jìngzhēnglì, tígāo jìngzhēnglì...", 
+                            cm:"very competitive, improve competitiveness, core competitiveness"
+                         },
+                         {
+                            w:"实体店", p:"shítǐdiàn", type:"n.", m:"physical store", 
+                            c:"去实体店买、实体店体验、线下实体店", 
+                            cp:"qù shítǐdiàn mǎi, shítǐdiàn tǐyàn...", 
+                            cm:"buy at physical store, store experience, offline store"
+                         },
+                         {
+                            w:"折扣", p:"zhékòu", type:"n.", m:"discount", 
+                            c:"很大的折扣、打折扣、享受折扣", 
+                            cp:"hěn dà de zhékòu, dǎ zhékòu, xiǎngshòu zhékòu", 
+                            cm:"big discount, give discount, enjoy discount"
+                         },
+                         {
+                            w:"囤", p:"tún", type:"v.", m:"to stock up; to hoard", 
+                            c:"囤货、囤粮食、囤日常用品", 
+                            cp:"tún huò, tún liángshi, tún rìcháng yòngpǐn", 
+                            cm:"stock up goods, hoard food, stock up necessities"
+                         },
+                         {
+                            w:"日常用品", p:"rìcháng yòngpǐn", type:"n.", m:"daily necessities", 
+                            c:"购买日常用品、缺乏日常用品、生活日常用品", 
+                            cp:"gòumǎi rìcháng yòngpǐn, quēfá..., shēnghuó...", 
+                            cm:"buy daily necessities, lack necessities, life necessities"
+                         },
+                         {
+                            w:"物流", p:"wùliú", type:"n.", m:"logistics", 
+                            c:"物流速度、物流公司、物流系统", 
+                            cp:"wùliú sùdù, wùliú gōngsī, wùliú xìtǒng", 
+                            cm:"logistics speed, logistics company, logistics system"
+                         },
+                         {
+                            w:"发达", p:"fādá", type:"adj.", m:"developed", 
+                            c:"经济发达、交通发达、科技发达", 
+                            cp:"jīngjì fādá, jiāotōng fādá, kējì fādá", 
+                            cm:"developed economy, developed transport, developed tech"
+                         },
+                         {
+                            w:"构成", p:"gòuchéng", type:"v.", m:"to constitute; to form", 
+                            c:"构成威胁、构成要素、共同构成", 
+                            cp:"gòuchéng wēixié, gòuchéng yàosù, gòngtóng gòuchéng", 
+                            cm:"pose a threat, constituent elements, jointly form"
+                         }
+                     ];
+                     
+                     let vocabHTML = '';
+                     const backColors = ['bg-macaron-yellow', 'bg-macaron-blue', 'bg-macaron-pink', 'bg-macaron-green', 'bg-macaron-purple'];
+
+                     vocabList.forEach((v, index) => {
+                        const bgClass = backColors[index % backColors.length];
+                        vocabHTML += `
+                            <div class="flip-card" onclick="flipCard(this, event)">
+                                <div class="flip-card-inner">
+                                    <!-- Front -->
+                                    <div class="flip-card-front">
+                                        <div class="text-xs text-white bg-macaron-dark px-2 py-0.5 rounded mb-2 font-bold tracking-wide">${v.type}</div>
+                                        <div class="text-2xl font-bold text-gray-800 mb-1">${v.w}</div>
+                                        <div class="text-base text-macaron-text font-mono mb-2">${v.p}</div>
+                                        <div class="text-sm text-gray-500 italic mb-2">${v.m}</div>
+                                        
+                                        <!-- Audio Button (Stop propagation to prevent flip) -->
+                                        <div class="audio-btn shadow-sm hover:scale-110 transform transition" onclick="event.stopPropagation(); speak('${v.w}')" title="Listen">
+                                            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                                        </div>
+                                        
+                                        <div class="mt-auto text-xs text-macaron-blue flex items-center gap-1 opacity-70">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                            Flip
+                                        </div>
+                                    </div>
+                                    <!-- Back -->
+                                    <div class="flip-card-back ${bgClass}">
+                                        <div class="text-xs text-gray-700 mb-2 uppercase tracking-wide font-extrabold border-b border-gray-400 pb-1 w-full">Common Collocations</div>
+                                        <div class="vocab-collocation">${v.c}</div>
+                                        <div class="vocab-collocation-pinyin">${v.cp}</div>
+                                        <div class="vocab-collocation-meaning">${v.cm}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                     });
+                     document.getElementById('vocab-grid').innerHTML = vocabHTML;
+
+                     function flipCard(card, event) {
+                        card.classList.toggle('flipped');
+                     }
+                 </script>
+             </div>
+        </section>
+
+        <!-- Grammar Section -->
+        <section class="animate-fade-in" style="animation-delay: 0.3s;">
+            <h3 class="text-2xl font-bold text-macaron-dark mb-6 pl-4 border-l-4 border-macaron-purple">三、重点语法 (Key Grammar)</h3>
+            <div class="space-y-8">
+                
+                <!-- G1 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition">
+                    <div class="bg-macaron-purple px-6 py-4">
+                        <h4 class="font-bold text-white text-xl">1. 不仅是...，更是...</h4>
+                        <p class="text-purple-100 font-mono text-sm mt-1">bùjǐn shì..., gèng shì...</p>
+                        <p class="text-white opacity-90 text-sm mt-1 italic">Meaning: not only..., but more importantly...</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <span class="inline-block bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded font-bold uppercase tracking-wide">Function</span>
+                            <p class="text-gray-600 mt-2 text-sm leading-relaxed">
+                                Indicates progression. While the first part is true, the second part is even more significant.
+                            </p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-macaron-purple">
+                                <p class="mb-1 font-bold text-gray-800">网上购物不仅是一种买东西的方式，更是一种生活习惯。</p>
+                                <p class="text-sm text-gray-500 font-mono mb-1">...bùjǐn shì yī zhǒng mǎi dōngxi de fāngshì, gèng shì yī zhǒng shēnghuó xíguàn.</p>
+                                <p class="text-sm text-gray-400 italic">...not only a way to buy things, but more importantly, a lifestyle habit.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- G2 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition">
+                    <div class="bg-macaron-blue px-6 py-4">
+                        <h4 class="font-bold text-white text-xl">2. 从...，到...</h4>
+                        <p class="text-blue-100 font-mono text-sm mt-1">Cóng..., dào...</p>
+                        <p class="text-white opacity-90 text-sm mt-1 italic">Meaning: From... (type A), to... (type B)</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded font-bold uppercase tracking-wide">Function</span>
+                            <p class="text-gray-600 mt-2 text-sm leading-relaxed">
+                                Used to indicate a range or scope, listing examples from one category to another.
+                            </p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-macaron-blue">
+                                <p class="mb-1 font-bold text-gray-800">从最新的衣服鞋子，到各种各样的小商品。</p>
+                                <p class="text-sm text-gray-500 font-mono mb-1">Cóng zuìxīn de yīfu xiézi, dào gèzhǒng gèyàng de xiǎo shāngpǐn.</p>
+                                <p class="text-sm text-gray-400 italic">From the latest clothes and shoes to various small commodities.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- G3 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition">
+                    <div class="bg-macaron-pink px-6 py-4">
+                        <h4 class="font-bold text-white text-xl">3. A...，B则...</h4>
+                        <p class="text-pink-100 font-mono text-sm mt-1">A..., B zé...</p>
+                        <p class="text-white opacity-90 text-sm mt-1 italic">Meaning: A..., while/whereas B...</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <span class="inline-block bg-pink-100 text-pink-800 text-xs px-2 py-1 rounded font-bold uppercase tracking-wide">Function</span>
+                            <p class="text-gray-600 mt-2 text-sm leading-relaxed">
+                                Used to express a contrast. "则" (zé) acts as a conjunction to highlight the difference.
+                            </p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-macaron-pink">
+                                <p class="mb-1 font-bold text-gray-800">淘宝以商品种类丰富著称，京东则以送货速度快而出名。</p>
+                                <p class="text-sm text-gray-500 font-mono mb-1">...Jīngdōng zé yǐ sònghuò sùdù kuài ér chūmíng.</p>
+                                <p class="text-sm text-gray-400 italic">Taobao is known for variety, whereas JD is famous for fast delivery.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- G4 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition">
+                    <div class="bg-macaron-yellow px-6 py-4">
+                        <h4 class="font-bold text-gray-700 text-xl">4. 说到...，就不能不提...</h4>
+                        <p class="text-yellow-700 opacity-70 font-mono text-sm mt-1">Shuōdào..., jiù bùnéng bù tí...</p>
+                        <p class="text-gray-600 opacity-90 text-sm mt-1 italic">Meaning: Speaking of..., one must mention...</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded font-bold uppercase tracking-wide">Function</span>
+                            <p class="text-gray-600 mt-2 text-sm leading-relaxed">
+                                Introduces a key topic closely related to what was just mentioned.
+                            </p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-macaron-yellow">
+                                <p class="mb-1 font-bold text-gray-800">说到网上购物，就不能不提“双十一”。</p>
+                                <p class="text-sm text-gray-500 font-mono mb-1">Shuōdào wǎngshàng gòuwù, jiù bùnéng bù tí "Shuāngshíyī".</p>
+                                <p class="text-sm text-gray-400 italic">Speaking of online shopping, one cannot fail to mention "Double Eleven".</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- G5 -->
+                 <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition">
+                    <div class="bg-macaron-green px-6 py-4">
+                        <h4 class="font-bold text-white text-xl">5. 趁 + (opportunity) + VP</h4>
+                        <p class="text-green-100 font-mono text-sm mt-1">Chèn...</p>
+                        <p class="text-white opacity-90 text-sm mt-1 italic">Meaning: Take advantage of (time/opportunity)...</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded font-bold uppercase tracking-wide">Function</span>
+                            <p class="text-gray-600 mt-2 text-sm leading-relaxed">
+                                Indicates performing an action while a favorable condition exists.
+                            </p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-macaron-green">
+                                <p class="mb-1 font-bold text-gray-800">很多人会趁商家打折去囤日常用品。</p>
+                                <p class="text-sm text-gray-500 font-mono mb-1">Hěnduō rén huì chèn shāngjiā dǎzhé qù tún rìcháng yòngpǐn.</p>
+                                <p class="text-sm text-gray-400 italic">Many people take advantage of discounts to stock up on daily necessities.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- G6 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition">
+                    <div class="bg-macaron-purple px-6 py-4">
+                        <h4 class="font-bold text-white text-xl">6. 令人... (Lìng rén...)</h4>
+                        <p class="text-purple-100 font-mono text-sm mt-1">Lìng rén...</p>
+                        <p class="text-white opacity-90 text-sm mt-1 italic">Meaning: Make one feel... / Cause one to be...</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <span class="inline-block bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded font-bold uppercase tracking-wide">Function</span>
+                            <p class="text-gray-600 mt-2 text-sm leading-relaxed">
+                                Used to describe the effect or feeling that a subject produces in people.
+                            </p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-macaron-purple">
+                                <p class="mb-1 font-bold text-gray-800">中国的物流速度令人吃惊。</p>
+                                <p class="text-sm text-gray-500 font-mono mb-1">Zhōngguó de wùliú sùdù lìng rén chījīng.</p>
+                                <p class="text-sm text-gray-400 italic">China's logistics speed is astonishing (makes people surprised).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Exercises Section -->
+        <section class="space-y-12 animate-fade-in" style="animation-delay: 0.4s;">
+            <h3 class="text-2xl font-bold text-macaron-dark mb-6 pl-4 border-l-4 border-macaron-pink">四、练习 (Interactive Exercises)</h3>
+
+            <!-- Ex 1: Fill in blanks -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h4 class="text-xl font-bold text-gray-700 mb-4 flex items-center">
+                    <span class="bg-macaron-pink w-8 h-8 rounded-full flex items-center justify-center text-white mr-3 shadow-sm">1</span>
+                    选词填空 (Fill in the Blanks)
+                </h4>
+                <div class="flex flex-wrap gap-2 mb-6 p-4 bg-macaron-green bg-opacity-30 rounded-lg text-gray-700 font-bold justify-center border border-macaron-green">
+                    <span>平台</span> • <span>丰富</span> • <span>购物车</span> • <span>折扣</span> • <span>包裹</span> • <span>物流</span> • <span>发达</span> • <span>独特</span>
+                </div>
+                
+                <form id="quiz-form" class="space-y-4">
+                    <div class="space-y-2 p-3 bg-gray-50 rounded-lg">
+                        <p class="leading-loose">1. 在淘宝上，商品的种类特别 <select class="border-2 border-macaron-blue rounded px-2 py-1 bg-white focus:outline-none focus:border-macaron-pink cursor-pointer" data-answer="丰富"><option value="">???</option><option value="平台">平台</option><option value="丰富">丰富</option><option value="购物车">购物车</option><option value="折扣">折扣</option><option value="包裹">包裹</option><option value="物流">物流</option><option value="发达">发达</option><option value="独特">独特</option></select>，可以说应有尽有。</p>
+                        <p class="text-sm feedback hidden animate-fade-in"></p>
+                    </div>
+                    <div class="space-y-2 p-3 bg-gray-50 rounded-lg">
+                        <p class="leading-loose">2. 中国的 <select class="border-2 border-macaron-blue rounded px-2 py-1 bg-white focus:outline-none focus:border-macaron-pink cursor-pointer" data-answer="物流"><option value="">???</option><option value="平台">平台</option><option value="丰富">丰富</option><option value="购物车">购物车</option><option value="折扣">折扣</option><option value="包裹">包裹</option><option value="物流">物流</option><option value="发达">发达</option><option value="独特">独特</option></select> 系统非常 <select class="border-2 border-macaron-blue rounded px-2 py-1 bg-white focus:outline-none focus:border-macaron-pink cursor-pointer" data-answer="发达"><option value="">???</option><option value="平台">平台</option><option value="丰富">丰富</option><option value="购物车">购物车</option><option value="折扣">折扣</option><option value="包裹">包裹</option><option value="物流">物流</option><option value="发达">发达</option><option value="独特">独特</option></select>。</p>
+                        <p class="text-sm feedback hidden animate-fade-in"></p>
+                    </div>
+                    <div class="space-y-2 p-3 bg-gray-50 rounded-lg">
+                        <p class="leading-loose">3. “双十一”那天，很多网上商店都会有很大的 <select class="border-2 border-macaron-blue rounded px-2 py-1 bg-white focus:outline-none focus:border-macaron-pink cursor-pointer" data-answer="折扣"><option value="">???</option><option value="平台">平台</option><option value="丰富">丰富</option><option value="购物车">购物车</option><option value="折扣">折扣</option><option value="包裹">包裹</option><option value="物流">物流</option><option value="发达">发达</option><option value="独特">独特</option></select> 活动。</p>
+                        <p class="text-sm feedback hidden animate-fade-in"></p>
+                    </div>
+                     <div class="space-y-2 p-3 bg-gray-50 rounded-lg">
+                        <p class="leading-loose">4. 京东是中国一个非常有名的购物 <select class="border-2 border-macaron-blue rounded px-2 py-1 bg-white focus:outline-none focus:border-macaron-pink cursor-pointer" data-answer="平台"><option value="">???</option><option value="平台">平台</option><option value="丰富">丰富</option><option value="购物车">购物车</option><option value="折扣">折扣</option><option value="包裹">包裹</option><option value="物流">物流</option><option value="发达">发达</option><option value="独特">独特</option></select>。</p>
+                        <p class="text-sm feedback hidden animate-fade-in"></p>
+                    </div>
+                    <div class="space-y-2 p-3 bg-gray-50 rounded-lg">
+                        <p class="leading-loose">5. 我喜欢提前把想买的东西放进 <select class="border-2 border-macaron-blue rounded px-2 py-1 bg-white focus:outline-none focus:border-macaron-pink cursor-pointer" data-answer="购物车"><option value="">???</option><option value="平台">平台</option><option value="丰富">丰富</option><option value="购物车">购物车</option><option value="折扣">折扣</option><option value="包裹">包裹</option><option value="物流">物流</option><option value="发达">发达</option><option value="独特">独特</option></select>。</p>
+                        <p class="text-sm feedback hidden animate-fade-in"></p>
+                    </div>
+                     <div class="space-y-2 p-3 bg-gray-50 rounded-lg">
+                        <p class="leading-loose">6. 昨天刚下的单，今天就收到了 <select class="border-2 border-macaron-blue rounded px-2 py-1 bg-white focus:outline-none focus:border-macaron-pink cursor-pointer" data-answer="包裹"><option value="">???</option><option value="平台">平台</option><option value="丰富">丰富</option><option value="购物车">购物车</option><option value="折扣">折扣</option><option value="包裹">包裹</option><option value="物流">物流</option><option value="发达">发达</option><option value="独特">独特</option></select>。</p>
+                        <p class="text-sm feedback hidden animate-fade-in"></p>
+                    </div>
+                    <div class="space-y-2 p-3 bg-gray-50 rounded-lg">
+                        <p class="leading-loose">7. 快捷的支付和物流共同构成了中国网购 <select class="border-2 border-macaron-blue rounded px-2 py-1 bg-white focus:outline-none focus:border-macaron-pink cursor-pointer" data-answer="独特"><option value="">???</option><option value="平台">平台</option><option value="丰富">丰富</option><option value="购物车">购物车</option><option value="折扣">折扣</option><option value="包裹">包裹</option><option value="物流">物流</option><option value="发达">发达</option><option value="独特">独特</option></select> 的生活方式。</p>
+                        <p class="text-sm feedback hidden animate-fade-in"></p>
+                    </div>
+
+                    <div class="flex gap-3 mt-4 pt-2">
+                        <button type="button" onclick="checkFillBlanks()" class="flex-1 bg-macaron-blue text-white px-6 py-2 rounded-full font-bold hover:bg-blue-300 transition shadow-md transform active:scale-95">检查答案 (Check)</button>
+                        <button type="button" onclick="resetQuiz()" class="flex-1 bg-gray-200 text-gray-600 px-6 py-2 rounded-full font-bold hover:bg-gray-300 transition shadow-md transform active:scale-95">重置 (Reset)</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Ex 2: Sentence Ordering -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h4 class="text-xl font-bold text-gray-700 mb-4 flex items-center">
+                    <span class="bg-macaron-purple w-8 h-8 rounded-full flex items-center justify-center text-white mr-3 shadow-sm">2</span>
+                    句子排序 (Sentence Ordering)
+                </h4>
+                <p class="text-sm text-gray-500 mb-4">Click the parts in the correct order to build the sentence.</p>
+
+                <!-- Q1 -->
+                <div class="mb-8 p-5 border rounded-xl bg-gray-50 shadow-inner">
+                    <p class="mb-2 font-bold text-gray-600">Q1. (打开购物软件)</p>
+                    <div id="q1-area" class="min-h-[48px] bg-white border-b-2 border-macaron-purple mb-4 p-2 flex flex-wrap gap-2 text-macaron-dark font-medium items-center rounded-t-md transition-colors"></div>
+                    <div id="q1-words" class="flex flex-wrap gap-2">
+                        <!-- Buttons injected by JS -->
+                    </div>
+                    <div class="flex gap-2 mt-2">
+                         <button onclick="resetSentence(1)" class="text-xs text-gray-400 hover:text-gray-600 underline">Reset</button>
+                         <span id="q1-msg" class="text-sm font-bold ml-auto animate-bounce-in"></span>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="mb-8 p-5 border rounded-xl bg-gray-50 shadow-inner">
+                    <p class="mb-2 font-bold text-gray-600">Q2. (很多人会等到“双十一”零点一开始)</p>
+                    <div id="q2-area" class="min-h-[48px] bg-white border-b-2 border-macaron-purple mb-4 p-2 flex flex-wrap gap-2 text-macaron-dark font-medium items-center rounded-t-md transition-colors"></div>
+                    <div id="q2-words" class="flex flex-wrap gap-2"></div>
+                    <div class="flex gap-2 mt-2">
+                         <button onclick="resetSentence(2)" class="text-xs text-gray-400 hover:text-gray-600 underline">Reset</button>
+                         <span id="q2-msg" class="text-sm font-bold ml-auto animate-bounce-in"></span>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="mb-2 p-5 border rounded-xl bg-gray-50 shadow-inner">
+                    <p class="mb-2 font-bold text-gray-600">Q3. (今天买的东西，明天就能送到)</p>
+                    <div id="q3-area" class="min-h-[48px] bg-white border-b-2 border-macaron-purple mb-4 p-2 flex flex-wrap gap-2 text-macaron-dark font-medium items-center rounded-t-md transition-colors"></div>
+                    <div id="q3-words" class="flex flex-wrap gap-2"></div>
+                    <div class="flex gap-2 mt-2">
+                         <button onclick="resetSentence(3)" class="text-xs text-gray-400 hover:text-gray-600 underline">Reset</button>
+                         <span id="q3-msg" class="text-sm font-bold ml-auto animate-bounce-in"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ex 3: Translation -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h4 class="text-xl font-bold text-gray-700 mb-6 flex items-center">
+                    <span class="bg-macaron-yellow w-8 h-8 rounded-full flex items-center justify-center text-gray-600 mr-3 shadow-sm">3</span>
+                    英翻中 (Click cards to reveal answer)
+                </h4>
+
+                <div class="grid gap-6">
+                    <!-- Card 1 -->
+                    <div class="flip-card cursor-pointer group" onclick="this.classList.toggle('flipped')" style="height: 140px; min-height: 140px;">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front flex-col bg-gray-50 group-hover:bg-white transition-colors">
+                                <p class="font-bold text-gray-500 mb-2 text-xs uppercase tracking-wider">English</p>
+                                <p class="font-medium text-gray-800">In China, online shopping is a kind of lifestyle.</p>
+                                <p class="text-xs text-macaron-blue mt-2 opacity-50">Click to reveal</p>
+                            </div>
+                            <div class="flip-card-back bg-macaron-blue flex-col px-4 text-macaron-dark">
+                                <p class="font-bold text-macaron-dark mb-1 text-xs uppercase tracking-wider opacity-60">Chinese</p>
+                                <p class="font-bold text-lg">在中国，网上购物是一种生活方式。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="flip-card cursor-pointer group" onclick="this.classList.toggle('flipped')" style="height: 140px; min-height: 140px;">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front flex-col bg-gray-50 group-hover:bg-white transition-colors">
+                                <p class="font-bold text-gray-500 mb-2 text-xs uppercase tracking-wider">English</p>
+                                <p class="font-medium text-gray-800">No matter what you want to buy, you can always find a suitable platform.</p>
+                                <p class="text-xs text-macaron-green mt-2 opacity-50">Click to reveal</p>
+                            </div>
+                            <div class="flip-card-back bg-macaron-green flex-col px-4 text-macaron-dark">
+                                <p class="font-bold text-macaron-dark mb-1 text-xs uppercase tracking-wider opacity-60">Chinese</p>
+                                <p class="font-bold text-lg">无论你想买什么，总能找到一个合适的平台。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="flip-card cursor-pointer group" onclick="this.classList.toggle('flipped')" style="height: 140px; min-height: 140px;">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front flex-col bg-gray-50 group-hover:bg-white transition-colors">
+                                <p class="font-bold text-gray-500 mb-2 text-xs uppercase tracking-wider">English</p>
+                                <p class="font-medium text-gray-800">Using Alipay or WeChat Pay to pay is very safe and convenient.</p>
+                                <p class="text-xs text-macaron-pink mt-2 opacity-50">Click to reveal</p>
+                            </div>
+                            <div class="flip-card-back bg-macaron-pink flex-col px-4 text-macaron-dark">
+                                <p class="font-bold text-macaron-dark mb-1 text-xs uppercase tracking-wider opacity-60">Chinese</p>
+                                <p class="font-bold text-lg">用支付宝或者微信支付来付款非常安全和方便。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Discussion Section -->
+        <section class="bg-macaron-green bg-opacity-20 rounded-2xl p-8 border-2 border-macaron-green animate-fade-in" style="animation-delay: 0.5s;">
+            <h3 class="text-2xl font-bold text-macaron-dark mb-4">五、讨论 (Discussion)</h3>
+            <ul class="space-y-4 text-lg text-gray-700 list-disc pl-5">
+                <li>根据文章，中国的网上购物有哪些鲜明的特点？请至少说出三个。</li>
+                <li>你用过淘宝或者京东吗？你更喜欢哪一个？为什么？</li>
+                <li>你参加过“双十一”或者其他购物节吗？你觉得这种活动怎么样？</li>
+            </ul>
+        </section>
+
+    </main>
+    
+    <!-- Vocab Popup (Moved to body end for correct fixed positioning) -->
+    <div id="vocab-popup" class="hidden fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-macaron-dark text-white p-5 rounded-xl shadow-2xl z-50 w-11/12 md:w-auto md:min-w-[320px] animate-bounce-in border-2 border-macaron-yellow">
+        <div class="flex justify-between items-start mb-2">
+            <h3 id="popup-word" class="text-3xl font-bold text-macaron-yellow tracking-wide">Word</h3>
+            <span id="popup-type" class="text-xs bg-gray-600 px-2 py-1 rounded-md uppercase tracking-wider">Type</span>
+        </div>
+        <p id="popup-pinyin" class="text-macaron-pink font-mono text-xl mb-2">Pinyin</p>
+        <p id="popup-meaning" class="text-gray-200 text-lg border-t border-gray-600 pt-2 mt-2">Meaning</p>
+        <div class="flex justify-between mt-4 pt-2">
+            <button onclick="speakPopupWord()" class="bg-macaron-blue text-macaron-dark px-4 py-2 rounded-full text-sm font-bold hover:bg-white transition flex items-center shadow-lg transform hover:-translate-y-0.5">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10 3.5a.5.5 0 00-.5.5v12a.5.5 0 001 0V4a.5.5 0 00-.5-.5zM3.5 10a.5.5 0 01.5-.5h2.586l3.707-3.707a1 1 0 011.414 1.414L7.414 11H4a.5.5 0 01-.5-.5zm10.293-1.707a1 1 0 010 1.414 2 2 0 010 2.828.5.5 0 11-.707-.707 1 1 0 000-1.414.5.5 0 11.707-.707z"/></svg> 
+                听 (Listen)
+            </button>
+            <button onclick="closePopup()" class="text-sm underline text-gray-400 hover:text-white transition">关闭 (Close)</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white py-6 mt-12 border-t border-gray-100">
+        <div class="text-center text-gray-400 text-sm">
+            Real Talk Mandarin © 2025
+        </div>
+    </footer>
+
+    <script>
+        // --- TTS Helper Function ---
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.85; 
+                
+                const voices = window.speechSynthesis.getVoices();
+                const zhVoice = voices.find(v => v.lang.includes('zh') || v.lang.includes('CN'));
+                if (zhVoice) utterance.voice = zhVoice;
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Browser does not support text-to-speech.");
+            }
+        }
+
+        // --- 1. Vocabulary Pop-up Logic ---
+        function showVocab(element) {
+            const popup = document.getElementById('vocab-popup');
+            const pinyin = document.getElementById('popup-pinyin');
+            const meaning = document.getElementById('popup-meaning');
+            const word = document.getElementById('popup-word');
+            const type = document.getElementById('popup-type');
+
+            word.innerText = element.innerText;
+            pinyin.innerText = element.getAttribute('data-pinyin');
+            meaning.innerText = element.getAttribute('data-meaning');
+            type.innerText = element.getAttribute('data-type');
+            
+            popup.classList.remove('hidden');
+        }
+
+        function speakPopupWord() {
+            const word = document.getElementById('popup-word').innerText;
+            speak(word);
+        }
+
+        function closePopup() {
+            document.getElementById('vocab-popup').classList.add('hidden');
+        }
+
+        document.addEventListener('click', function(event) {
+            const popup = document.getElementById('vocab-popup');
+            const isClickInside = popup.contains(event.target);
+            const isClickOnWord = event.target.classList.contains('vocab-highlight');
+            
+            if (!isClickInside && !isClickOnWord) {
+                closePopup();
+            }
+        });
+
+
+        // --- 2. Fill in the Blanks Logic ---
+        function checkFillBlanks() {
+            const inputs = document.querySelectorAll('#quiz-form select');
+            let correctCount = 0;
+
+            inputs.forEach(input => {
+                const feedbackEl = input.parentElement.nextElementSibling;
+                feedbackEl.classList.remove('hidden');
+                
+                if(input.value === input.getAttribute('data-answer')) {
+                    input.classList.remove('border-macaron-blue', 'border-red-400');
+                    input.classList.add('border-green-400', 'bg-green-50');
+                    feedbackEl.innerHTML = "✓ Correct";
+                    feedbackEl.className = "text-sm correct-feedback animate-fade-in";
+                    correctCount++;
+                } else {
+                    input.classList.remove('border-macaron-blue', 'border-green-400');
+                    input.classList.add('border-red-400', 'bg-red-50');
+                    feedbackEl.innerHTML = `✗ Answer: ${input.getAttribute('data-answer')}`;
+                    feedbackEl.className = "text-sm wrong-feedback animate-fade-in";
+                }
+            });
+        }
+
+        function resetQuiz() {
+            const inputs = document.querySelectorAll('#quiz-form select');
+            inputs.forEach(input => {
+                input.value = "";
+                input.classList.remove('border-green-400', 'bg-green-50', 'border-red-400', 'bg-red-50');
+                input.classList.add('border-macaron-blue');
+                
+                const feedbackEl = input.parentElement.nextElementSibling;
+                feedbackEl.classList.add('hidden');
+                feedbackEl.innerHTML = "";
+            });
+        }
+
+
+        // --- 3. Sentence Ordering Logic ---
+        const sentenceData = {
+            1: {
+                words: ["打开购物软件", "你会发现", "成千上万的商品", "供你选择"], 
+                correct: "打开购物软件你会发现成千上万的商品供你选择",
+                current: []
+            },
+            2: {
+                words: ["很多人会等到“双十一”零点一开始", "就把自己购物车里的东西", "马上付款"],
+                correct: "很多人会等到“双十一”零点一开始就把自己购物车里的东西马上付款",
+                current: []
+            },
+            3: {
+                words: ["今天买的东西，明天就能送到", "这种“中国速度”", "让很多人感到满意"],
+                correct: "今天买的东西，明天就能送到这种“中国速度”让很多人感到满意",
+                current: []
+            }
+        };
+
+        function initSentenceBuilders() {
+            [1, 2, 3].forEach(id => {
+                renderSentence(id);
+            });
+        }
+
+        function renderSentence(id) {
+            const container = document.getElementById(`q${id}-words`);
+            container.innerHTML = '';
+            
+            sentenceData[id].words.forEach((word) => {
+                if (!sentenceData[id].current.includes(word)) { 
+                    const btn = document.createElement('button');
+                    btn.className = "bg-white border border-macaron-purple text-macaron-dark px-3 py-1 rounded-full shadow-sm hover:bg-macaron-purple hover:text-white transition active:scale-95 text-sm md:text-base";
+                    btn.innerText = word;
+                    btn.onclick = () => addToSentence(id, word);
+                    container.appendChild(btn);
+                }
+            });
+
+            const area = document.getElementById(`q${id}-area`);
+            if (sentenceData[id].current.length === 0) {
+                 area.innerHTML = '<span class="text-gray-300 italic text-sm">Click fragments below...</span>';
+            } else {
+                 area.innerHTML = sentenceData[id].current.join('');
+            }
+            
+            const msg = document.getElementById(`q${id}-msg`);
+            const currentStr = sentenceData[id].current.join('');
+            
+            if (currentStr === sentenceData[id].correct) {
+                area.classList.remove('bg-white', 'bg-red-50', 'border-red-400', 'border-macaron-purple');
+                area.classList.add('bg-green-50', 'border-green-400');
+                msg.innerHTML = "✓ Great Job!";
+                msg.className = "text-sm font-bold ml-auto text-green-500 animate-bounce-in";
+            } else if (sentenceData[id].current.length === sentenceData[id].words.length) {
+                area.classList.remove('bg-white', 'bg-green-50', 'border-green-400', 'border-macaron-purple');
+                area.classList.add('bg-red-50', 'border-red-400');
+                msg.innerHTML = "✗ Try again";
+                msg.className = "text-sm font-bold ml-auto text-red-500 animate-bounce-in";
+            } else {
+                area.classList.remove('bg-green-50', 'border-green-400', 'bg-red-50', 'border-red-400');
+                area.classList.add('bg-white', 'border-macaron-purple');
+                msg.innerHTML = "";
+            }
+        }
+
+        function addToSentence(id, word) {
+            sentenceData[id].current.push(word);
+            renderSentence(id);
+        }
+
+        function resetSentence(id) {
+            sentenceData[id].current = [];
+            renderSentence(id);
+        }
+
+        // Initialize
+        initSentenceBuilders();
+
+    </script>
+</body>
+</html>
